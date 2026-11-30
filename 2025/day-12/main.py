@@ -77,7 +77,7 @@ def can_place(grid, present, row, col):
         return False
 
     region = grid[row:row + p_height, col:col + p_width]
-    return not np.any((region != 0) & (present == 1))
+    return not np.any(region * present)
 
 
 def place_present(grid, present, row, col, val):
@@ -86,49 +86,55 @@ def place_present(grid, present, row, col, val):
     grid[row:row + p_height, col:col + p_width][mask] = val
 
 
-def solve(grid, present_ids, present_map):
+def solve(grid, present_counts, present_map, sorted_pids):
 
-    if all(pid == -1 for pid in present_ids):
+    if all(present_counts[pid] == 0 for pid in sorted_pids if pid != -1):
         return True
 
-    empty_cells = np.where(grid == 0)
-    if len(empty_cells[0]) == 0:
+    flattened_grid = grid.ravel()
+    if flattened_grid.all():
         return True
 
-    next_row, next_col = empty_cells[0][0], empty_cells[1][0]
+    first_empty = np.argmin(flattened_grid != 0)
+    next_row, next_col = divmod(first_empty, grid.shape[1])
 
-    candidates = sorted(list(set(present_ids)), key=lambda x: x == -1)
+    for pid in sorted_pids:
+        if present_counts[pid] > 0:
+            variations = present_map[pid]
+            for present, p_row, p_col in variations:
+                row, col = next_row - p_row, next_col - p_col
+                if can_place(grid, present, row, col):
+                    val = 2 if pid == -1 else 1
+                    place_present(grid, present, row, col, val)
 
-    for pid in candidates:
-        variations = present_map[pid]
-        for present in variations:
-            p_rows, p_cols = np.where(present == 1)
-            p_row, p_col = p_rows[0], p_cols[0]
+                    present_counts[pid] -= 1
+                    if solve(grid, present_counts, present_map, sorted_pids):
+                        return True
+                    present_counts[pid] += 1
 
-            row, col = next_row - p_row, next_col - p_col
-            if can_place(grid, present, row, col):
-                val = 2 if pid == -1 else 1
-                place_present(grid, present, row, col, val)
-
-                remaining_ids = list(present_ids)
-                remaining_ids.remove(pid)
-
-                if solve(grid, remaining_ids, present_map):
-                    return True
-
-                place_present(grid, present, row, col, 0)
+                    place_present(grid, present, row, col, 0)
     return False
 
 
 def main(input_file):
+    from collections import Counter
     presents, grids = read_input(input_file)
 
     present_map = {}
     present_areas = {}
+
     for pid, p_grid in presents:
-        present_map[pid] = generate_unique_variations(p_grid)
+        variations = generate_unique_variations(p_grid)
+        processed_variations = []
+        for variation in variations:
+            rows, cols = np.where(variation == 1)
+            processed_variations.append(
+                (variation, rows[0], cols[0])
+            )
+        present_map[pid] = processed_variations
         present_areas[pid] = np.sum(p_grid)
-    present_map[-1] = [np.array([[1]])]
+
+    present_map[-1] = [(np.array([[1]]), 0, 0)]
     present_areas[-1] = 1
 
     will_fit = 0
@@ -140,9 +146,15 @@ def main(input_file):
 
         if leftover < 0:
             continue
-        p_ids.extend([-1] * leftover)
 
-        if solve(grid, p_ids, present_map):
+        counts = Counter(p_ids)
+        if leftover > 0:
+            counts[-1] += leftover
+
+        sorted_pids = sorted(counts.keys(), key=lambda x: (
+            x == -1, -present_areas[x]))
+
+        if solve(grid, counts, present_map, sorted_pids):
             will_fit += 1
     print(f"Number of grids that can fit all presents: {will_fit}")
 
