@@ -1,0 +1,191 @@
+day 2026.3
+
+# Counting squares on a grid
+# Part 1: Count the squares
+# Part 2: Squares can be diagonal
+
+example """
+#...#
+.....
+.....
+.....
+#...#
+"""
+  part1 = 1
+  part2 = 1
+
+example """
+.#..#
+.....
+.....
+.#..#
+.....
+"""
+  part1 = 1
+
+example """
+.....
+.....
+.##..
+.##..
+.....
+"""
+  part1 = 1
+
+example """
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+"""
+  part1 = 1
+
+example """
+#..#
+.##.
+.##.
+#..#
+"""
+  part1 = 2
+
+example """
+#...#
+.....
+..#.#
+.....
+#.#.#
+"""
+  part1 = 2
+
+example """
+#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#
+"""
+  part1 = 2
+
+example """
+.##..
+.##.#
+.....
+#.##.
+..##.
+"""
+  part1 = 2
+
+example """
+#.#.#
+.....
+#.#.#
+.....
+#.#.#
+"""
+  part1 = 5
+
+example """
+#####
+#####
+#####
+#####
+#####
+"""
+  part1 = 30
+
+example """
+.#...
+....#
+.....
+#....
+...#.
+"""
+  part2 = 1
+
+example """
+..#..
+.....
+#...#
+.....
+..#..
+"""
+  part2 = 1
+
+example """
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+"""
+  part2 = 1
+
+example """
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+"""
+  part2 = 6
+
+example """
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+"""
+  part2 = 6
+
+example """
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+"""
+  part2 = 5
+
+example """
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+"""
+  part2 = 196
+
+answers
+  part1 = 322
+  part2 = 1281
+
+grid = input.grid
+occupied(row) = [i for (i, c) in row.enumerate if c == '#']
+all_pairs = [(a, b, y) for (y, r) in grid.rows.enumerate for (a, b) in occupied(r).combos(2)]
+rows_by_pair = all_pairs.group_by(t => (t.0, t.1), .2)
+squares((a, b), ys) = ys.combos(2).count((y1, y2) => y2 - y1 == b - a)
+
+part1 = rows_by_pair.items.map(squares).sum
+
+points = grid.where('#')
+
+found(p1, p2) = [{p1, p2, p1 + t, p2 + t} for t in [(-d.1, d.0), (d.1, -d.0)] if p2 + t in points and p1 + t in points]
+  where
+    d = p2 - p1
+
+part2 = set(points.combos(2).map(found).flatten).len
+
+
+

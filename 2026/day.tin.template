@@ -1,0 +1,14 @@
+day @YEAR@.@DAY@
+
+# Part 1:
+# Part 2:
+
+example """
+"""
+  part1 = 0
+
+answers
+
+lines = input.lines
+
+part1 = lines.len

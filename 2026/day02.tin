@@ -1,0 +1,61 @@
+day 2026.2
+
+# Counting distance along a list of characters repeating a sequence
+# Part 1: Follow the input pattern over roygbv and calculate the distance
+# Part 2: Calculate the max distance if re-ordering is allowed
+
+example """
+obbvb
+"""
+  part1 = 16
+
+example """
+roygbv
+"""
+  part1 = 11
+
+example """
+vbgyor
+"""
+  part1 = 30
+
+example """
+vvvvvv
+"""
+  part1 = 35
+
+example """
+rybryb
+"""
+  part2 = 32
+
+example """
+vrvbvg
+"""
+  part2 = 33
+
+example """
+groovyyoyo
+"""
+  part2 = 55
+
+example """
+roygbvroygbvroygbv
+"""
+  part2 = 103
+
+answers
+  part1 = 3225
+  part2 = 5455
+
+positions = {c: i + 1 for (i, c) in "roygbv".enumerate}
+
+step(a, b) = (b - a - 1) % 6 + 1
+
+distance(s) = ([1] ++ s.map(c => positions[c])).pairs.map(step).sum
+
+part1 = distance(input.trim)
+
+back(c) = (1 - positions[c]) % 6
+
+part2 = 6 * input.trim.len - input.trim.map(back).max

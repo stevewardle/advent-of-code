@@ -1,0 +1,54 @@
+day 2026.4
+
+# Finding repeating patterns which fit sequences with placeholders
+# Part 1: Find minimum pattern length that fits each line and sum them
+# Part 2: Combine lines into one long line and find minimum pattern length
+
+example """
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+"""
+  part1 = 16
+
+example """
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+"""
+  part2 = 16
+
+answers
+  part1 = 8124
+  part2 = 1574
+
+merge_char('?', b) = b
+merge_char(a, '?') = a
+merge_char(a, b) when a == b = a
+merge_char(_, _) = none
+
+works(line, n) = go(0, ['?'].repeat(n))
+  where
+    go(i, _) when i == line.len = true
+    go(i, acc) = match merge_char(acc[i % n], line[i])
+      none => false
+      c => go(i + 1, acc.set(i % n, c))
+
+solve(line) = (1..line.len).first(n => works(line, n))
+
+part1 = input.lines.map(solve).sum
+part2 = input.lines.join.solve

@@ -1,0 +1,43 @@
+day 2026.1
+
+# Multiplying elements of list based on occurences
+# Part 1: The 3 top occuring values
+# Part 2: The 3 bottom ones
+
+example """
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+"""
+  part1 = 186276
+  part2 = 193050
+
+counted = input.ints.counts.items
+
+top_3 = counted.sort_by(.1, desc:true).take(3)
+bottom_3 = counted.sort_by(.1).take(3)
+
+part1 = top_3.map(.0).product
+part2 = bottom_3.map(.0).product
+
+answers
+  part1 = 208811148
+  part2 = 36672000
