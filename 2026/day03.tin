@@ -171,21 +171,18 @@ answers
   part1 = 322
   part2 = 1281
 
-grid = input.grid
-occupied(row) = [i for (i, c) in row.enumerate if c == '#']
-all_pairs = [(a, b, y) for (y, r) in grid.rows.enumerate for (a, b) in occupied(r).combos(2)]
-rows_by_pair = all_pairs.group_by(t => (t.0, t.1), .2)
-squares((a, b), ys) = ys.combos(2).count((y1, y2) => y2 - y1 == b - a)
+points = input.grid.where('#')
 
-part1 = rows_by_pair.items.map(squares).sum
+square(p1, p2) = p1 + h in points and p2 - h in points
+  where
+    d = p2 - p1
+    h = ((d.0 - d.1) / 2, (d.0 + d.1) / 2)
 
-points = grid.where('#')
-
-found(p1, p2) = [{p1, p2, p1 + t, p2 + t} for t in [(-d.1, d.0), (d.1, -d.0)] if p2 + t in points and p1 + t in points]
+halves = points.group_by(p => (p.0 + p.1) % 2).values
+diagonals = [(p1, p2) for half in halves for (p1, p2) in half.combos(2) if square(p1, p2)]
+upright(p1, p2) = d.0 * d.0 == d.1 * d.1
   where
     d = p2 - p1
 
-part2 = set(points.combos(2).map(found).flatten).len
-
-
-
+part1 = diagonals.count(upright) / 2
+part2 = diagonals.len / 2

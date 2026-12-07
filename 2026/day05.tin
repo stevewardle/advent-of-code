@@ -1,0 +1,35 @@
+day 2026.5
+
+# Pushing different combinations of buttons that apply operations
+# Part 1: Sum of all possible results of up to 3 presses
+# Part 2: Sum of all possible results of unlimited presses if result is capped to 4 digits
+
+example """
+[9] [*9] [/2] [1->9] [oct] [bksp]
+"""
+  part1 = 4268
+  part2 = 35332647
+
+answers
+  part1 = 19411
+  part2 = 40602650
+
+button("[{a:char}]") = x => int("{x}{a}") 
+button("[*{n:int}]") = x => x*n
+button("[/{n:int}]") = x => x/n
+button("[{a:char}->{b:char}]") = x => if x == 0 then int(b) else int(str(x).replace(a,b))
+button("[oct]") = x => int(str(x, 8))
+button("[bksp]") = x => if x < 10 then 0 else int(str(x)[..<-1])
+
+buttons = input.trim.words.map(button)
+
+step(bf, vals) = {f(x) for x in vals for f in bf}
+
+part1 = iterate({0}, step(buttons, _), times: 3).sum
+
+keep(x, y) = if str(y).len > 4 then x else y
+capped = buttons.map(f => x => keep(x, f(x)))
+
+grow(seen, new) = if new.len == 0 then seen else grow(seen | new, step(capped, new) - seen - new)
+
+part2 = grow(set(), {0}).sum

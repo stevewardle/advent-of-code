@@ -1,0 +1,65 @@
+day 2026.6
+
+# Untangling a node graph into a grid and looking up values/coords
+# Part 1: Node ID of the central point
+# Part 2: Coordinate of a specific point after re-orienting and shifting the grid
+
+example """
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+"""
+  part1 = 6
+
+answers
+  part1 = 499
+  part2 = 45,55
+
+# Read the given connections, but also fill the implied ones
+graph = (edges ++ edges.map((a, b) => (b, a))).group_by(.0, .1)
+  where
+    edges = [(a, b) for "{a:int}-{rest}" in input.lines for b in rest.ints]
+
+# I wanted to use the "proper" grid type, but I couldn't see how without
+# sort of tricking Tinsel; it expects a grid to come from an input directly
+side = isqrt(graph.len)
+blank_grid = [".".repeat(side)].repeat(side).join("\n").grid
+
+corner = graph.keys.first(n => graph[n].len == 2)
+
+# Figuring out what node is at a position based on its outer neighbour
+# (since we're spiraling clockwise this would be to the left)
+pick(cur, seen, g, t, d) = match g.get(t + ccw(d))
+  # Inner points
+  m: int => graph[cur].first(n => n not in seen and n in graph[m])
+  # Outer edge
+  _ => graph[cur].filter(_ not in seen).sort_by(graph[_].len).first
+
+# Walk the grid in a somewhat logical spiral...
+walk(cur, pos, d, seen, g) = match pick(cur, seen, g, pos + nd, nd)
+  none => (g, cur)  # No more walkable steps, hopefully this is the complete grid!
+  n => walk(n, pos + nd, nd, seen | {n}, g.set(pos + nd, n))
+  where
+    # New direction; forward into empty space, or turn right
+    nd = if g.get(pos + d) == '.' then d else cw(d)
+
+(grid, center) = walk(corner, (0, 0), E, {corner}, blank_grid.set((0, 0), corner))
+
+part1 = center 
+
+calibrations = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))]
+orientations = [grid.rot(i) for i in 0..3] ++ [grid.transpose.rot(i) for i in 0..3]
+
+# Take the positions on each grid from their calibration values to see if they
+# line up or not (if they all do the grid fits the calibration)
+shifts(g) = [c - g.find(n) for (n, c) in calibrations]
+fits(g) = shifts(g).uniq.len == 1
+
+true_grid = orientations.first(fits)
+shift = shifts(true_grid).0
+
+part2 = (true_grid.find(2026) + shift).join(',')
